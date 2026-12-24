@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convention souvenir – 37th ISTE Kerala Convention</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#0b1d45;color:#fff;font:16px/1.4 Poppins,system-ui,sans-serif;overflow:hidden}
+header,.bar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#081534}
+header{border-bottom:3px solid #d9a62b;justify-content:space-between}header b{font-size:15px}
+a,button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:8px;border:1.5px solid #ffffff70;background:none;color:#fff;font:inherit;font-size:15px;text-decoration:none;cursor:pointer}
+a.p{background:#d9a62b;border-color:#d9a62b;color:#1a1200;font-weight:600;white-space:nowrap}
+:focus-visible{outline:3px solid #f3d27a;outline-offset:2px}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden}
+.pg{background:#fff;overflow:hidden}.pg canvas{width:100%;height:100%;display:block}
+.bar{justify-content:center}.bar input{width:4.2em;min-height:44px;font:inherit;text-align:center;border-radius:8px;border:0}
+#msg{text-align:center;padding:20px}button:disabled{opacity:.4}
+</style></head><body>
+<header><a href="../">← <span>Convention</span></a><b>Convention souvenir</b><a class="p" href="37th_ISTE_Souvenir.pdf" download>PDF</a></header>
+<div id="stage"><div id="msg" role="status">Opening the souvenir…</div></div>
+<div class="bar"><button id="prev" aria-label="Previous page">‹</button><label>Page <input id="no" type="number" inputmode="numeric" min="1" value="1"></label><span id="of"></span><button id="next" aria-label="Next page">›</button></div>
+<script src="lib/pdf.min.js"></script><script src="lib/page-flip.browser.js"></script>
+<script>
+(async()=>{
+const $=i=>document.getElementById(i),msg=$('msg'),stage=$('stage');
+try{
+ pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';
+ const task=pdfjsLib.getDocument('37th_ISTE_Souvenir.pdf');
+ task.onProgress=p=>{if(p.total)msg.textContent='Opening the souvenir… '+Math.min(100,Math.round(p.loaded/p.total*100))+'%'};
+ const pdf=await task.promise,N=pdf.numPages,v=(await pdf.getPage(1)).getViewport({scale:1}),ratio=v.height/v.width;
+ $('of').textContent='of '+N;$('no').max=N;msg.remove();
+ let flip,pages=[],cur=0,seq=0;const state=new Map();
+ async function draw(i){
+  if(i<0||i>=N||state.has(i))return;state.set(i,1);
+  try{const p=await pdf.getPage(i+1),w=pages[i].clientWidth||size().w,sc=Math.min(2.2,Math.max(1.5,devicePixelRatio||1))*w/v.width,vp=p.getViewport({scale:sc}),c=document.createElement('canvas');
+   c.width=vp.width;c.height=vp.height;await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+   if(state.has(i))pages[i].replaceChildren(c)}catch(e){state.delete(i)}}
+ async function near(){const my=++seq;for(const k of [...state.keys()])if(Math.abs(k-cur)>8){state.delete(k);pages[k].replaceChildren()}
+  for(const o of [0,1,-1,2,3,-2,4,-3]){if(my!==seq)return;await draw(cur+o)}}
+ function size(){const W=stage.clientWidth-20,H=stage.clientHeight-20,two=W>H;let w=two?W/2:W,h=w*ratio;if(h>H){h=H;w=h/ratio}return{w:Math.floor(w),h:Math.floor(h),two}}
+ function show(){$('no').value=cur+1;$('prev').disabled=cur===0;$('next').disabled=cur>=N-1;near()}
+ function build(){
+  if(flip){try{flip.destroy()}catch(e){}}stage.replaceChildren();state.clear();
+  const s=size(),book=document.createElement('div');stage.append(book);pages=[];
+  for(let i=0;i<N;i++){const d=document.createElement('div');d.className='pg';pages.push(d);book.append(d)}
+  flip=new St.PageFlip(book,{width:s.w,height:s.h,size:'fixed',usePortrait:!s.two,showCover:true,startPage:cur,maxShadowOpacity:.4,flippingTime:matchMedia('(prefers-reduced-motion:reduce)').matches?1:700,mobileScrollSupport:false});
+  book.style.width=(s.two?s.w*2:s.w)+'px';
+  flip.loadFromHTML(pages);flip.on('flip',e=>{cur=e.data;show()});show();
+ }
+ const go=n=>{n=Math.max(0,Math.min(N-1,n));flip.turnToPage(n);cur=flip.getCurrentPageIndex();show()};
+ $('prev').onclick=()=>flip.flipPrev();$('next').onclick=()=>flip.flipNext();
+ $('no').onchange=e=>go((+e.target.value||1)-1);
+ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')flip.flipNext();if(e.key==='ArrowLeft')flip.flipPrev()});
+ let t,last=innerWidth;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(innerWidth!==last){last=innerWidth;build()}},300)});
+ build();window.__ok=()=>({N,cur,drawn:[...document.querySelectorAll('.pg canvas')].length});
+}catch(e){console.error(e);msg.innerHTML='The flipbook could not open here. <a class="p" href="37th_ISTE_Souvenir.pdf">Open the PDF</a>';if(!msg.isConnected)stage.replaceChildren(msg)}
+})();
+</script></body></html>
