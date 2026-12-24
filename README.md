@@ -28,3 +28,6 @@ All updates in ISTE SSM POLYTECHNIC CHAPTER WILL BE AVAILABLE HERE
 
 The date is year-month-day. A future date appears under "Coming up" and moves to "News and activities" by itself afterwards.
 Leave out the `image` line if there is no picture; then remove the comma at the end of the line before it.
+
+## Gallery
+`gallery/photos.json` lists the albums. Each photo is the ID of an image in the chapter's Google Drive; the Drive folder must stay shared as "Anyone with the link". To add an album, add another entry with a title, text and sections.
