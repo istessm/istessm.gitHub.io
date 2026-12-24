@@ -93,6 +93,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--mar);min-height:44px;
 .contact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .contact p{margin:4px 0}
 .gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.gal figure{margin:0;background:var(--alt);border:1px solid var(--line);border-radius:12px;overflow:hidden}.gal img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.gal a:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}.gal figcaption{padding:10px 14px;font-weight:600;font-size:15px}
+.hl{display:flex;flex-wrap:wrap;align-items:center;gap:20px 40px;margin-top:36px}.hl video{width:300px;max-width:100%;height:auto;border-radius:14px;background:#000;display:block}.hl>div{flex:1 1 240px}.hl h3{font-size:30px;margin:0 0 8px}.hl p{margin:0}
 .vid{aspect-ratio:16/9;width:100%;max-width:960px;background:#000;border-radius:14px;overflow:hidden}.vid iframe{width:100%;height:100%;border:0;display:block}
 .souv{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}.souv img{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 10px 30px #0004}.btn.o{border:1.5px solid var(--blue);color:var(--ink)}@media(max-width:600px){.souv{grid-template-columns:minmax(0,1fr)}.souv img{max-width:200px}}
 @media(max-width:900px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.gal{grid-template-columns:minmax(0,1fr)}}
@@ -133,7 +134,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-bet
 <section class="band" id="video"><div class="wrap"><h2>Watch the convention</h2>
 <p class="lead">Recording of the live stream of the 37th ISTE Kerala Section State Faculty Convention &amp; National Seminar.</p>
 <div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/Xv-_SMaZAHI?rel=0" title="37th ISTE Kerala Convention – live stream recording" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-<p class="call"><a href="https://www.youtube.com/watch?v=Xv-_SMaZAHI" target="_blank" rel="noopener">Watch on YouTube</a></p></div></section>
+<p class="call"><a href="https://www.youtube.com/watch?v=Xv-_SMaZAHI" target="_blank" rel="noopener">Watch on YouTube</a></p>
+<div class="hl" id="highlights"><video controls playsinline preload="none" poster="highlights.jpg" width="720" height="1280" src="highlights.mp4" aria-label="Convention highlights video, 30 seconds"></video>
+<div><h3>Highlights in 30 seconds</h3><p>Arrivals, registration and the inaugural session on 19 December 2026.</p></div></div></div></section>
 
 <section class="band alt" id="gallery"><div class="wrap"><h2>Convention gallery</h2>
 <p class="lead">Moments from the 37th ISTE Kerala Section State Faculty Convention &amp; National Seminar, 19 December 2026. Tap any picture to open it full size.</p>
