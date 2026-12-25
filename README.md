@@ -7,6 +7,7 @@ All updates in ISTE SSM POLYTECHNIC CHAPTER WILL BE AVAILABLE HERE
 - `activities/activities.json` – the list of activities shown on the home page
 - `images/` – pictures used on the home page
 - `connect-2027/` – CONNECT’27 page and brochure
+- `students/` – Students’ Chapter page: awards and activities by year
 - `convention-2026/` – 37th State Faculty Convention: video, gallery, souvenir
 
 ## Adding an activity
