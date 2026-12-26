@@ -28,6 +28,7 @@ All updates in ISTE SSM POLYTECHNIC CHAPTER WILL BE AVAILABLE HERE
 3. Press **Commit changes**. The page updates in a minute or two.
 
 The date is year-month-day. A future date appears under "Coming up" and moves to "News and activities" by itself afterwards.
+A tall poster can be added too, with a `poster` line after `image`.
 Leave out the `image` line if there is no picture; then remove the comma at the end of the line before it.
 
 ## Gallery
