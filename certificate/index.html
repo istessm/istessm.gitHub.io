@@ -12,14 +12,49 @@ form,#out{background:#fff;color:#16213a;border-radius:14px;padding:24px}label{di
 input{width:100%;min-height:52px;font:inherit;font-size:18px;color:#16213a;background:#fff;padding:0 14px;border:1.5px solid #8c97ad;border-radius:8px;margin-bottom:18px}
 button,.b{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:8px;background:#d9a62b;color:#1a1200;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}button:disabled{opacity:.6}
 .s{background:none;border:1.5px solid #12306b;color:#12306b;margin-top:10px}#msg{margin:14px 0 0;color:#9b1c31;font-weight:500}#msg:empty{display:none}
-#out{margin-top:18px}#out p{color:#16213a;margin:0 0 14px}#out p:last-child{margin:0}#out b{display:block;font-size:19px;line-height:1.35}.r+.r{margin-top:26px}
+#out{margin-top:18px}#out p{color:#16213a;margin:0 0 14px}#out b{display:block;font-size:19px;line-height:1.35}.r+.r{margin-top:26px}
 :focus-visible{outline:3px solid #f3d27a;outline-offset:2px}form :focus-visible,#out :focus-visible{outline-color:#12306b}
 small{display:block;margin-top:20px;color:#dbe4f5;font-size:14px}small a{color:#fff}
 </style></head><body>
 <nav><a href="../"><img src="../images/iste-logo.png" alt="">ISTE Chapter · SSM Polytechnic College</a></nav>
 <main><h1>Download your certificate</h1>
 <p>37th Annual Faculty Convention and National Seminar, 19 December 2026</p>
-<div id="out"><p><b>Certificates will be available soon</b></p>
-<p>Please submit your feedback using the link available in the WhatsApp group.</p></div>
-<small>Any questions? Write to <a href="mailto:istessm@ssmpoly.ac.in">istessm@ssmpoly.ac.in</a>.</small></main>
-</body></html>
+<form id="f"><label for="c">Code from the WhatsApp group</label><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+<label for="m">Mobile number given in the feedback form</label><input id="m" type="tel" inputmode="numeric" autocomplete="tel-national" required>
+<button id="go">Get my certificate</button><div id="msg" role="alert"></div></form>
+<div id="out" hidden aria-live="polite"></div>
+<small>Name or details wrong, or number not found? Write to <a href="mailto:istessm@ssmpoly.ac.in">istessm@ssmpoly.ac.in</a>.</small></main>
+<script src="lib/pdf-lib.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),b64=u=>btoa(String.fromCharCode(...u)),te=new TextEncoder;
+const kdf=async(s,salt,it,n)=>new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},await crypto.subtle.importKey('raw',te.encode(s),'PBKDF2',false,['deriveBits']),n*8));
+const dec=async(k,d)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},await crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']),d.slice(12)));
+let D,T;const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error('net');return r};
+async function make([name,des,col,no,qn,qb],jpg){
+ const {PDFDocument,StandardFonts,rgb}=PDFLib,d=await PDFDocument.create(),W=841.89,H=595.28,k=W/2576,p=d.addPage([W,H]);
+ p.drawImage(await d.embedJpg(jpg),{x:0,y:0,width:W,height:H});
+ const B=await d.embedFont(StandardFonts.TimesRomanBold),R=await d.embedFont(StandardFonts.TimesRoman);
+ const put=(t,f,size,y,c)=>{t=t.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').normalize('NFKD').replace(/[^\x20-\x7e]/g,'');if(!t)return;let s=size*k;const w=f.widthOfTextAtSize(t,s),m=1880*k;if(w>m)s*=m/w;p.drawText(t,{x:1287.5*k-f.widthOfTextAtSize(t,s)/2,y:H-y*k,size:s,font:f,color:c})};
+ put(name,B,62,993,rgb(0,.02,.64));put(des+(des&&col?',':''),R,37,1046,rgb(0,0,0));put(col,R,37,1083,rgb(0,0,0));
+ /* QR code and certificate number: the bits of the QR square come ready-made with each record */
+ const bits=[...un(qb)].map(v=>v.toString(2).padStart(8,'0')).join('').slice(-qn*qn),S=186*k,u=S/qn,X=1287.5*k-S/2,Y=H-1424*k;
+ for(let r=0;r<qn;r++)for(let c=0;c<qn;c++){if(bits[r*qn+c]!=='1')continue;let e=c;while(e<qn&&bits[r*qn+e]==='1')e++;p.drawRectangle({x:X+c*u,y:Y-(r+1)*u,width:(e-c)*u,height:u*1.02,color:rgb(0,0,0)});c=e}
+ put('Certificate No. '+no,B,25,1640,rgb(0,0,0));put('Scan to verify, or enter this number at istessm.github.io/verify',R,21,1668,rgb(0,0,0));
+ d.setTitle('Certificate - '+name);return new Blob([await d.save()],{type:'application/pdf'})}
+$('f').onsubmit=async e=>{e.preventDefault();const go=$('go'),msg=$('msg'),out=$('out');msg.textContent='';out.hidden=true;
+ const code=$('c').value.toUpperCase().replace(/[^A-Z0-9]/g,''),ph=$('m').value.replace(/\D/g,'').slice(-10);
+ if(ph.length!==10){msg.textContent='Enter your 10-digit mobile number.';return}
+ go.disabled=true;go.textContent='Please wait…';
+ try{D??=await(await get('data.json')).json();T??=new Uint8Array(await(await get('template.bin')).arrayBuffer());const salt=un(D.salt);
+  let jpg;try{jpg=await dec(await kdf('T|'+code,salt,D.it,32),T)}catch{msg.textContent='The code is not correct. Check it in the WhatsApp group.';return}
+  const q=await kdf('P|'+code+'|'+ph,salt,D.it,48),r=D.r[b64(q.slice(0,16))];
+  if(!r){msg.textContent='No certificate is ready for this number yet. Use the number you gave in the feedback form. If you have not filled in the form, use the link in the WhatsApp group; certificates are added after checking.';return}
+  const list=JSON.parse(new TextDecoder().decode(await dec(q.slice(16),un(r))));out.replaceChildren();
+  for(const x of list){const blob=await make(x,jpg),fn='ISTE Certificate - '+x[0].replace(/[^A-Za-z0-9 ]/g,'')+'.pdf',file=new File([blob],fn,{type:blob.type}),v=document.createElement('div'),h=document.createElement('p'),n=document.createElement('b'),a=document.createElement('a');
+   v.className='r';n.textContent=x[0];h.append(n,[x[1],x[2]].filter(Boolean).join(', '));a.className='b';a.href=URL.createObjectURL(blob);a.download=fn;a.textContent='Download certificate (PDF)';v.append(h,a);
+   if(navigator.canShare?.({files:[file]})){const s=document.createElement('button');s.className='s';s.type='button';s.textContent='Save or share';s.onclick=()=>navigator.share({files:[file]}).catch(()=>{});v.append(s)}
+   out.append(v)}
+  out.hidden=false;out.scrollIntoView({block:'nearest'})
+ }catch(err){msg.textContent='Something went wrong. Check your internet connection and try again.'}
+ finally{go.disabled=false;go.textContent='Get my certificate'}};
+</script></body></html>
