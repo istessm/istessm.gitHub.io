@@ -23,12 +23,15 @@ small{display:block;margin-top:20px;color:#dbe4f5;font-size:14px}small a{color:#
 <label for="m">Mobile number given in the feedback form</label><input id="m" type="tel" inputmode="numeric" autocomplete="tel-national" required>
 <button id="go">Get my certificate</button><div id="msg" role="alert"></div></form>
 <div id="out" hidden aria-live="polite"></div>
+<small>When you download, your certificate number and the time are recorded.</small>
 <small>Name or details wrong, or number not found? Write to <a href="mailto:istessm@ssmpoly.ac.in">istessm@ssmpoly.ac.in</a>.</small></main>
 <script src="lib/pdf-lib.min.js"></script>
 <script>
 const $=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),b64=u=>btoa(String.fromCharCode(...u)),te=new TextEncoder;
 const kdf=async(s,salt,it,n)=>new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},await crypto.subtle.importKey('raw',te.encode(s),'PBKDF2',false,['deriveBits']),n*8));
 const dec=async(k,d)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},await crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']),d.slice(12)));
+/* tells the chapter's private sheet which certificate number was downloaded (number and time only) */
+const seen=new Set(),note=no=>{if(seen.has(no))return;seen.add(no);try{fetch('https://docs.google.com/forms/d/e/1FAIpQLScAC_OHZkE-7CRQhBuUdXbV55e4H6DARdpkluPNesrtHMGFJg/formResponse',{method:'POST',mode:'no-cors',keepalive:true,credentials:'omit',body:new URLSearchParams({'entry.153662991':no})}).catch(()=>seen.delete(no))}catch{}};
 let D,T;const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error('net');return r};
 async function make([name,des,col,no,qn,qb],jpg){
  const {PDFDocument,StandardFonts,rgb}=PDFLib,d=await PDFDocument.create(),W=841.89,H=595.28,k=W/2576,p=d.addPage([W,H]);
@@ -51,8 +54,8 @@ $('f').onsubmit=async e=>{e.preventDefault();const go=$('go'),msg=$('msg'),out=$
   if(!r){msg.textContent='No certificate is ready for this number yet. Use the number you gave in the feedback form. If you have not filled in the form, use the link in the WhatsApp group; certificates are added after checking.';return}
   const list=JSON.parse(new TextDecoder().decode(await dec(q.slice(16),un(r))));out.replaceChildren();
   for(const x of list){const blob=await make(x,jpg),fn='ISTE Certificate - '+x[0].replace(/[^A-Za-z0-9 ]/g,'')+'.pdf',file=new File([blob],fn,{type:blob.type}),v=document.createElement('div'),h=document.createElement('p'),n=document.createElement('b'),a=document.createElement('a');
-   v.className='r';n.textContent=x[0];h.append(n,[x[1],x[2]].filter(Boolean).join(', '));a.className='b';a.href=URL.createObjectURL(blob);a.download=fn;a.textContent='Download certificate (PDF)';v.append(h,a);
-   if(navigator.canShare?.({files:[file]})){const s=document.createElement('button');s.className='s';s.type='button';s.textContent='Save or share';s.onclick=()=>navigator.share({files:[file]}).catch(()=>{});v.append(s)}
+   v.className='r';n.textContent=x[0];h.append(n,[x[1],x[2]].filter(Boolean).join(', '));a.className='b';a.href=URL.createObjectURL(blob);a.download=fn;a.textContent='Download certificate (PDF)';a.onclick=()=>note(x[3]);v.append(h,a);
+   if(navigator.canShare?.({files:[file]})){const s=document.createElement('button');s.className='s';s.type='button';s.textContent='Save or share';s.onclick=()=>navigator.share({files:[file]}).then(()=>note(x[3])).catch(()=>{});v.append(s)}
    out.append(v)}
   out.hidden=false;out.scrollIntoView({block:'nearest'})
  }catch(err){msg.textContent='Something went wrong. Check your internet connection and try again.'}
