@@ -57,7 +57,7 @@ const M=['January','February','March','April','May','June','July','August','Sept
 const when=d=>{const[y,m,k]=String(d).split('-').map(Number);return(k?k+' ':'')+(m?M[m-1]+' ':'')+y};
 const n=new Date(),p2=x=>String(x).padStart(2,'0'),today=n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate());
 const row=a=>{const li=el('li'),d=el('div'),b=el('div');d.append(el('time',when(a.date)));if(a.type)d.append(el('small',a.type));b.append(el('h3',a.title));if(a.text)b.append(el('p',a.text));
- if(a.link&&!/^\s*javascript:/i.test(a.link)){const l=el('a',a.linkText||'Read more','go');l.href=a.link;b.append(l)}li.append(d,b);
+ if(a.link&&!/^\s*javascript:/i.test(a.link)){const l=el('a',a.linkText||'Read more','go');l.href=a.link;b.append(l)}if(/^https:/i.test(a.link2||'')){const l=el('a',a.link2Text||'More','go');l.href=a.link2;l.style.marginLeft=a.link?'22px':'';b.append(l)}li.append(d,b);
  if(a.image){const i=el('img');i.src=a.image;i.alt=a.title;i.loading='lazy';if(a.poster){i.className='in';b.append(i);const w=el('a','','pst'),q=el('img');w.href=a.poster;q.src=a.poster;q.alt='Poster: '+a.title;q.loading='lazy';w.append(q);li.append(w)}else li.append(i)}return li};
 try{const r=await fetch('activities/activities.json',{cache:'no-cache'});if(!r.ok)throw 0;const A=await r.json(),key=a=>String(a.date);
  const up=A.filter(a=>key(a).length===10&&key(a)>=today).sort((a,b)=>key(a).localeCompare(key(b))),old=A.filter(a=>!up.includes(a)).sort((a,b)=>key(b).localeCompare(key(a)));
