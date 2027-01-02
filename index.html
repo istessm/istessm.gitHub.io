@@ -60,7 +60,7 @@ const row=a=>{const li=el('li'),d=el('div'),b=el('div');d.append(el('time',when(
  if(a.link&&!/^\s*javascript:/i.test(a.link)){const l=el('a',a.linkText||'Read more','go');l.href=a.link;b.append(l)}if(/^https:/i.test(a.link2||'')){const l=el('a',a.link2Text||'More','go');l.href=a.link2;l.style.marginLeft=a.link?'22px':'';b.append(l)}li.append(d,b);
  if(a.image){const i=el('img');i.src=a.image;i.alt=a.title;i.loading='lazy';if(a.poster){i.className='in';b.append(i);const w=el('a','','pst'),q=el('img');w.href=a.poster;q.src=a.poster;q.alt='Poster: '+a.title;q.loading='lazy';w.append(q);li.append(w)}else li.append(i)}return li};
 try{const r=await fetch('activities/activities.json',{cache:'no-cache'});if(!r.ok)throw 0;const A=await r.json(),key=a=>String(a.date);
- const up=A.filter(a=>key(a).length===10&&key(a)>=today).sort((a,b)=>key(a).localeCompare(key(b))),old=A.filter(a=>!up.includes(a)).sort((a,b)=>key(b).localeCompare(key(a)));
+ const up=A.filter(a=>a.type!=='News'&&key(a).length===10&&key(a)>=today).sort((a,b)=>key(a).localeCompare(key(b))),old=A.filter(a=>!up.includes(a)).sort((a,b)=>key(b).localeCompare(key(a)));
  past.replaceChildren(...old.map(row));if(up.length){document.getElementById('upl').replaceChildren(...up.map(row));document.getElementById('up').hidden=false}
 }catch(e){past.replaceChildren(el('li','The activity list could not be loaded. Please try again later.'))}
 })();
